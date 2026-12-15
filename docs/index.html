@@ -77,19 +77,20 @@
     // ВСТАВЬТЕ СЮДА ПРЯМУЮ ССЫЛКУ НА ВАШ СКРИПТ GOOGLE APPS SCRIPT (оканчивается на /exec):
     const GAS_APP_URL = "https://script.google.com/macros/s/AKfycbwkkyHDQMOlJouURC_4KeGvfg0_qdAz4N4xpqusH8PRgYwWa2LlbR3g_R4penL74Ng/exec";
 
-    // Пробрасываем ?user=... или #... из адресной строки GitHub Pages внутрь приложения
+    // Пробрасываем ?user=... и любые другие параметры из адресной строки внутрь приложения
     const urlParams = new URLSearchParams(window.location.search);
-    const targetUser = urlParams.get('user');
     const hash = window.location.hash;
-
+    
     let finalSrc = GAS_APP_URL;
-    if (targetUser) {
-      finalSrc += "?user=" + encodeURIComponent(targetUser);
+    const qs = urlParams.toString();
+    if (qs) {
+      finalSrc += "?" + qs;
     }
     if (hash) {
-      finalSrc += hash;
+      // хэш дописываем после параметров, не разбивая его на пары
+      finalSrc += (qs ? "&" : "?") + "hash=" + encodeURIComponent(hash.slice(1));
     }
-
+    
     document.getElementById('appFrame').src = finalSrc;
 
     // Регистрация Service Worker для работы PWA
